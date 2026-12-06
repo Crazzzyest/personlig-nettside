@@ -228,6 +228,8 @@ const MAX_REPLY_LENGTH = 1000;
  *
  * credence is optional: how sure I am that the claim is true, as a whole number from 0 to 100.
  */
+const ENLIGHTENMENT_NOW_SOURCE = { title: "Enlightenment Now, Steven Pinker (2018)", url: "https://en.wikipedia.org/wiki/Enlightenment_Now" };
+
 const SITE_CONTENT = [
   {
     id: "ai",
@@ -280,6 +282,24 @@ const SITE_CONTENT = [
             ]
           }
         ]
+      },
+      {
+        id: "morality",
+        title: "Morality",
+        opinions: [
+          {
+            id: "morality-rests-on-wellbeing",
+            claim: "Morality should rest on what makes life better for people and other beings that can suffer, not on tradition or authority.",
+            credence: 85,
+            arguments: [
+              "Suffering and well-being are things everyone can recognise, whatever their culture or religion.",
+              "Rules that rest on tradition or authority cannot be questioned, so they cannot correct their own mistakes.",
+              "Much of the moral progress we now take for granted, such as the end of slavery and equal rights for women, came from asking who is harmed rather than what tradition says.",
+              "If suffering is what matters, it matters whoever feels it, and that includes animals."
+            ],
+            sources: [ENLIGHTENMENT_NOW_SOURCE]
+          }
+        ]
       }
     ]
   },
@@ -310,6 +330,129 @@ const SITE_CONTENT = [
               "Vague resolution rules. When it is unclear how a question will be settled, the price is partly a bet on the wording, not on the event.",
               "Outcomes traders can influence. If a trader can affect the result, the price reflects their plans, not a forecast."
             ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "progress",
+    title: "Progress",
+    subcategories: [
+      {
+        id: "how-the-world-is-doing",
+        title: "How the world is doing",
+        opinions: [
+          {
+            id: "the-world-has-become-much-better",
+            claim: "The world has become much better by almost every measure, yet most people believe the opposite.",
+            credence: 95,
+            arguments: [
+              "Since 1800, average life expectancy in the world has more than doubled, from around 30 years to over 70.",
+              "Extreme poverty has gone from the normal condition of most of humanity to under one in ten people.",
+              "Child mortality and illiteracy are a fraction of what they were a few generations ago.",
+              "Surveys keep finding that most people think global poverty is rising or flat, when it has been falling for decades."
+            ],
+            exceptions: [
+              "Not everything has improved. Greenhouse gas emissions and the loss of wildlife have got worse, and recent years have brought setbacks for democracy and more war."
+            ],
+            sources: [
+              ENLIGHTENMENT_NOW_SOURCE,
+              { title: "The short history of global living conditions (Our World in Data)", url: "https://ourworldindata.org/a-history-of-global-living-conditions" }
+            ]
+          },
+          {
+            id: "progress-is-not-automatic",
+            claim: "Progress does not happen by itself. It comes from science, reason and institutions that have to be defended.",
+            credence: 90,
+            arguments: [
+              "The gains in health and wealth came from specific things: vaccines, clean water, fertiliser, trade, and the institutions that spread them.",
+              "None of it is guaranteed. Vaccine scepticism, closed borders and attacks on independent institutions can undo gains that took generations.",
+              "Taking progress for granted makes it easy to forget what produced it, and to stop defending it."
+            ],
+            sources: [ENLIGHTENMENT_NOW_SOURCE]
+          }
+        ]
+      },
+      {
+        id: "why-it-feels-worse",
+        title: "Why it feels worse",
+        opinions: [
+          {
+            id: "news-is-darker-than-the-world",
+            claim: "The news gives a systematically darker picture of the world than the facts do.",
+            credence: 90,
+            arguments: [
+              "News is about things that happen, not things that do not. A plane crash makes the news, thousands of safe landings never do.",
+              "Disasters happen in a day. Progress happens a little each year and never makes a headline.",
+              "With news from the whole world, there is always a disaster somewhere, so the world feels more dangerous than it is.",
+              "Bad news gets more attention than good news, so the incentives all push the same way."
+            ],
+            sources: [ENLIGHTENMENT_NOW_SOURCE]
+          },
+          {
+            id: "terrorism-gets-disproportionate-attention",
+            claim: "Terrorism kills very few people, but gets attention and political responses far out of proportion.",
+            credence: 85,
+            arguments: [
+              "In most Western countries, people are far more likely to die in a traffic accident or by drowning than in a terror attack.",
+              "The aim of terrorism is to provoke an overreaction, so outsized attention gives it exactly what it wants.",
+              "Money and freedoms spent on the fear of terror would save far more lives if spent on more common dangers."
+            ],
+            exceptions: [
+              "Attacks with the potential for mass casualties, such as biological or nuclear weapons. These are rare, but the stakes justify serious attention."
+            ],
+            sources: [ENLIGHTENMENT_NOW_SOURCE]
+          },
+          {
+            id: "pessimism-sounds-wiser-than-it-is",
+            claim: "Pessimism sounds wiser than optimism, but has a worse track record.",
+            credence: 70,
+            arguments: [
+              "A pessimist who is wrong seems prudent, and an optimist who is wrong seems naive. That makes pessimism a safer pose, not a better forecast.",
+              "Famous predictions of mass famine, resource collapse and endless war have failed again and again.",
+              "Pessimism can fulfil itself: if nothing can be fixed, there is no reason to try."
+            ],
+            exceptions: [
+              "Specific, concrete risks. Being pessimistic about one danger, such as pandemics or AI, can be exactly what prevents it."
+            ],
+            sources: [ENLIGHTENMENT_NOW_SOURCE]
+          }
+        ]
+      },
+      {
+        id: "economics",
+        title: "Economics",
+        opinions: [
+          {
+            id: "growth-is-the-best-tool-against-poverty",
+            claim: "Economic growth is the best tool against poverty that has ever been found.",
+            credence: 85,
+            arguments: [
+              "Almost every country that escaped mass poverty did it through sustained growth, from South Korea to China.",
+              "Aid and redistribution help, but they cannot move the numbers as much as a growing economy can.",
+              "Growth pays for the things that make life better, such as health care, schools and clean water."
+            ],
+            exceptions: [
+              "Growth that never reaches the poorest. Where a small elite captures the gains, the average rises while poverty stays.",
+              "Growth paid for with lasting damage. Emissions and depleted resources are costs that have to be counted, not ignored."
+            ],
+            sources: [ENLIGHTENMENT_NOW_SOURCE]
+          },
+          {
+            id: "poverty-matters-more-than-inequality",
+            claim: "Poverty is a bigger problem than inequality. What matters most is whether those with the least are getting better off.",
+            credence: 75,
+            arguments: [
+              "Someone living on two dollars a day is helped by their own situation improving, not by the rich getting poorer.",
+              "Inequality can rise while almost everyone gets richer, as happened in China over the last forty years.",
+              "Focusing on the gap can lead to policies that close it by pulling the top down rather than lifting the bottom up."
+            ],
+            exceptions: [
+              "When wealth turns into political power. Extreme inequality can let a few people bend the rules in their own favour.",
+              "When it blocks mobility. If children of poor parents have no realistic way up, the gap itself becomes the problem."
+            ],
+            sources: [ENLIGHTENMENT_NOW_SOURCE]
           }
         ]
       }
