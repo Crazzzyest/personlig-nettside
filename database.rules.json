@@ -1,0 +1,25 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "replies": {
+      ".read": true,
+      "$opinionId": {
+        ".validate": "$opinionId.matches(/^[a-z0-9-]{1,100}$/)",
+        "$replyId": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['text', 'createdAt'])",
+          "text": {
+            ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 1000"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() > 1700000000000 && newData.val() <= now + 86400000"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}
