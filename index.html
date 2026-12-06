@@ -66,6 +66,8 @@
     background: var(--bg);
     border-bottom: 1px solid var(--border);
   }
+  /* display: flex above would otherwise override the hidden attribute. */
+  nav.category-nav[hidden] { display: none; }
   nav.category-nav a {
     flex: none;
     padding: 4px 14px;
@@ -135,6 +137,8 @@
     cursor: pointer;
   }
   form.reply-form button:disabled { opacity: 0.6; cursor: default; }
+  .empty-state { padding-top: 32px; color: var(--muted); }
+
   .form-status { font-size: 0.85rem; color: var(--muted); }
   .form-status.is-error { color: var(--danger); }
 
@@ -175,163 +179,29 @@ const MAX_REPLY_LENGTH = 1000;
 /*
  * All content lives here. To add an opinion, add an object to a subcategory's "opinions" list.
  * Opinion ids must stay stable once published, because replies are stored under them.
+ * Opinion ids may only use lowercase letters, digits and hyphens: the database rules reject replies to anything else.
  * Keep user-facing text free of em-dashes: they read as AI-generated. Use a hyphen or a comma.
+ *
+ * Shape of one category:
+ *   {
+ *     id: "code",
+ *     title: "Code",
+ *     subcategories: [
+ *       {
+ *         id: "naming",
+ *         title: "Naming",
+ *         opinions: [
+ *           {
+ *             id: "long-descriptive-names",
+ *             claim: "Long, descriptive names beat short, cryptic ones.",
+ *             arguments: ["First argument.", "Second argument."]
+ *           }
+ *         ]
+ *       }
+ *     ]
+ *   }
  */
-const SITE_CONTENT = [
-  {
-    id: "code",
-    title: "Code",
-    subcategories: [
-      {
-        id: "naming",
-        title: "Naming",
-        opinions: [
-          {
-            id: "long-descriptive-names",
-            claim: "Long, descriptive names beat short, cryptic ones.",
-            arguments: [
-              "Code is read far more often than it is written, so every future reader pays for a vague name.",
-              "Autocomplete makes the extra characters free to type. A cryptic name costs a lookup every single time.",
-              "applyCascadeToAllChildren needs no comment. acc() needs a search through the file."
-            ]
-          }
-        ]
-      },
-      {
-        id: "comments",
-        title: "Comments",
-        opinions: [
-          {
-            id: "comments-explain-why",
-            claim: "A comment should explain why, not what.",
-            arguments: [
-              "The code already says what it does. The reason it exists is the only part that gets lost.",
-              "A comment above an if-block should say what goes wrong if the check is removed, not repeat the condition.",
-              "\"Checks if x is true\" is noise. \"Needed because the API returns null before first sync\" is knowledge."
-            ]
-          },
-          {
-            id: "pinpoint-comments-on-bug-fixes",
-            claim: "Every non-obvious bug fix deserves a comment saying what was broken.",
-            arguments: [
-              "A fix that looks unnecessary is the first thing someone tidies away, and that brings the bug straight back.",
-              "That someone is often future you, or an AI assistant doing a well-meant cleanup.",
-              "Two lines describing the original failure are cheaper than rediscovering it in production."
-            ]
-          }
-        ]
-      },
-      {
-        id: "language",
-        title: "Language",
-        opinions: [
-          {
-            id: "english-everywhere-in-the-codebase",
-            claim: "Identifiers, comments, UI strings and commit messages should all be in English.",
-            arguments: [
-              "Established technical terms such as transform, flex and pointer-events have no good translation, so mixing languages is unavoidable otherwise.",
-              "One language keeps the codebase searchable. Nobody wants to grep for both the English and the translated name.",
-              "Documentation, error messages and Stack Overflow answers are English, so the codebase should match what people paste into it."
-            ]
-          }
-        ]
-      },
-      {
-        id: "browser-quirks",
-        title: "Browser quirks",
-        opinions: [
-          {
-            id: "expose-inline-handlers-on-window",
-            claim: "If a function is called from an inline onclick, attach it to window explicitly.",
-            arguments: [
-              "Strict mode and module scoping mean top-level functions are not reliably global, and Safari is where this tends to bite first.",
-              "window.myHandler = myHandler is one line and works the same in every browser.",
-              "\"Works in Chrome, silently dead in Safari\" is the most expensive kind of bug to find, so spend the one line."
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: "workflow",
-    title: "Workflow",
-    subcategories: [
-      {
-        id: "branching",
-        title: "Branching",
-        opinions: [
-          {
-            id: "no-feature-branches-on-small-projects",
-            claim: "On a small project, skip feature branches and land changes directly on a dev branch.",
-            arguments: [
-              "With one or two people, long-lived branches add merge pain and almost no review value.",
-              "A dev branch is the safety net, and main stays a clean record of what is actually in production.",
-              "Small, frequent commits are easier to revert than one large branch merged after a week."
-            ]
-          }
-        ]
-      },
-      {
-        id: "environments",
-        title: "Environments",
-        opinions: [
-          {
-            id: "always-have-a-dev-deploy",
-            claim: "Every project should have a dev deploy that mirrors production.",
-            arguments: [
-              "Seeing a change on a real URL, in real browsers including Safari and a phone, catches what local testing misses.",
-              "It turns \"I think this works\" into \"I looked at it\" before any user is affected.",
-              "Production deploys become boring, which is exactly what they should be."
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: "writing",
-    title: "Writing",
-    subcategories: [
-      {
-        id: "tone",
-        title: "Tone and polish",
-        opinions: [
-          {
-            id: "avoid-em-dashes-in-user-facing-text",
-            claim: "Keep em-dashes out of text that users read.",
-            arguments: [
-              "They have become the fingerprint of AI-generated copy, and readers notice within a second.",
-              "A hyphen or a comma does the same job and reads as written by a person.",
-              "On a sales page, anything that makes the copy feel generic costs trust you cannot easily win back."
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    id: "working-with-ai",
-    title: "Working with AI",
-    subcategories: [
-      {
-        id: "handoffs",
-        title: "Handoffs",
-        opinions: [
-          {
-            id: "give-people-things-they-can-use",
-            claim: "Hand over something the person can actually use, not a command they cannot run.",
-            arguments: [
-              "A raw curl command is useless to someone working in a browser or an editor, however correct it is.",
-              "Prefer a file, a clickable step or code that drops into the project.",
-              "Good help is measured by what the other person can do next, not by how correct the answer looks."
-            ]
-          }
-        ]
-      }
-    ]
-  }
-];
+const SITE_CONTENT = [];
 
 function createElement(tagName, className, textContent) {
   const element = document.createElement(tagName);
@@ -481,6 +351,13 @@ function buildOpinionElement(opinion) {
 function renderCategoriesIntoPage() {
   const navElement = document.getElementById("category-nav");
   const contentElement = document.getElementById("site-content");
+
+  // Without this an empty list leaves a bare sticky bar under the header, which reads as a broken page.
+  if (SITE_CONTENT.length === 0) {
+    navElement.hidden = true;
+    contentElement.append(createElement("p", "empty-state", "No opinions yet."));
+    return;
+  }
 
   for (const category of SITE_CONTENT) {
     const navLink = createElement("a", "", category.title);
