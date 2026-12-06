@@ -99,8 +99,30 @@
     border-radius: 10px;
   }
   article.opinion h4 { margin: 0 0 10px; font-size: 1.1rem; line-height: 1.35; }
-  article.opinion ul.arguments { margin: 0; padding-left: 1.2em; }
-  article.opinion ul.arguments li { margin: 6px 0; }
+  article.opinion .credence {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    color: var(--accent);
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+  }
+  article.opinion ul.arguments,
+  article.opinion ul.exceptions,
+  article.opinion ul.sources { margin: 0; padding-left: 1.2em; }
+  article.opinion ul.arguments li,
+  article.opinion ul.exceptions li,
+  article.opinion ul.sources li { margin: 6px 0; }
+  article.opinion ul.sources a { color: var(--accent); }
+  article.opinion h5 {
+    margin: 16px 0 4px;
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 
   details.replies { margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--border); }
   details.replies > summary { cursor: pointer; color: var(--accent); font-size: 0.95rem; }
@@ -194,14 +216,106 @@ const MAX_REPLY_LENGTH = 1000;
  *           {
  *             id: "long-descriptive-names",
  *             claim: "Long, descriptive names beat short, cryptic ones.",
- *             arguments: ["First argument.", "Second argument."]
+ *             credence: 80,
+ *             arguments: ["First argument.", "Second argument."],
+ *             exceptions: ["Optional. Where the opinion does not hold."],
+ *             sources: [{ title: "Optional. Shown as a link.", url: "https://example.com" }]
  *           }
  *         ]
  *       }
  *     ]
  *   }
+ *
+ * credence is optional: how sure I am that the claim is true, as a whole number from 0 to 100.
  */
-const SITE_CONTENT = [];
+const SITE_CONTENT = [
+  {
+    id: "ai",
+    title: "AI",
+    subcategories: [
+      {
+        id: "safety",
+        title: "Safety and regulation",
+        opinions: [
+          {
+            id: "ai-needs-more-safety-work-and-regulation",
+            claim: "AI development needs far more safety work and regulation than it gets today.",
+            credence: 95,
+            arguments: [
+              "The systems are getting more capable faster than anyone's ability to understand, test or explain what they do.",
+              "The labs are racing each other, so no single company can afford to slow down alone. Rules that bind everyone remove the penalty for being careful.",
+              "Aviation, medicine and nuclear power have to show they are safe before launch. AI is largely released first and studied afterwards.",
+              "Only a small share of the money and talent in AI goes to making it safe, compared with what goes to making it more capable.",
+              "Regulation written early can be light and well thought through. Regulation written after a disaster tends to be heavy and rushed."
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "doing-good",
+    title: "Doing good",
+    subcategories: [
+      {
+        id: "giving",
+        title: "Giving",
+        opinions: [
+          {
+            id: "give-where-it-does-the-most-good",
+            claim: "Money you give away should go where it does the most good, with measured results as the gold standard.",
+            credence: 80,
+            arguments: [
+              "The same amount of money can achieve very different amounts of good depending on where it goes, sometimes ten times more or better.",
+              "A gift that feels good and a gift that does good are not always the same thing. Choosing by feeling alone tends to reward the best marketing, not the best results.",
+              "Where good evaluations exist, such as GiveWell's, the numbers and reasoning are published, so you can check the work instead of trusting a brochure.",
+              "Measuring is how anyone finds out that a program does not work. Where it is possible, it should be the default."
+            ],
+            exceptions: [
+              "Work that cannot be measured. Policy, research and reducing rare but large risks seldom produce clean numbers. That is not a reason to avoid them, only a reason to reason carefully about their likely effect.",
+              "New ideas. A program has to be tried before it can be measured, so some money should go to promising work with no track record yet."
+            ],
+            sources: [
+              { title: "Introduction to Effective Altruism (effectivealtruism.org)", url: "https://www.effectivealtruism.org/articles/introduction-to-effective-altruism" }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    id: "forecasting",
+    title: "Forecasting",
+    subcategories: [
+      {
+        id: "prediction-markets",
+        title: "Prediction markets",
+        opinions: [
+          {
+            id: "prediction-markets-beat-pundits",
+            claim: "A liquid prediction market tells you more about what will happen than pundits do.",
+            credence: 90,
+            arguments: [
+              "Traders lose money when they are wrong. Pundits lose nothing, so confident nonsense costs them nothing either.",
+              "A price is a number, so it can be checked afterwards. A column can always be reinterpreted in hindsight.",
+              "Anyone who knows something the market has missed can profit from it, which pulls scattered knowledge into a single figure.",
+              "Prices move within minutes of news. Watching when a market moved shows which events actually changed the odds, and which only made headlines.",
+              "Studies of election markets going back to the 1980s have found them at least as accurate as polls."
+            ],
+            exceptions: [
+              "Thin markets. With little money in play, one large trader can move the price, and it then says more about that trader than about the world.",
+              "Long-dated questions. Money locked up for years has a cost, so prices on distant events drift toward the middle and away from what traders actually believe.",
+              "Long shots. Very unlikely outcomes tend to be priced too high, because a small stake with a big payout is attractive almost regardless of the odds.",
+              "Shared bias. If most traders come from the same crowd, the price inherits that crowd's blind spots, especially on politics.",
+              "Vague resolution rules. When it is unclear how a question will be settled, the price is partly a bet on the wording, not on the event.",
+              "Outcomes traders can influence. If a trader can affect the result, the price reflects their plans, not a forecast."
+            ]
+          }
+        ]
+      }
+    ]
+  }
+];
 
 function createElement(tagName, className, textContent) {
   const element = document.createElement(tagName);
@@ -335,11 +449,39 @@ function buildOpinionElement(opinion) {
   articleElement.dataset.opinionId = opinion.id;
   articleElement.append(createElement("h4", "", opinion.claim));
 
+  if (typeof opinion.credence === "number") {
+    const credenceElement = createElement("p", "credence", `Credence: ${opinion.credence}%`);
+    credenceElement.title = "How confident I am that this claim is true";
+    articleElement.append(credenceElement);
+  }
+
   const argumentListElement = createElement("ul", "arguments");
   for (const argumentText of opinion.arguments) {
     argumentListElement.append(createElement("li", "", argumentText));
   }
   articleElement.append(argumentListElement);
+
+  if (opinion.exceptions && opinion.exceptions.length > 0) {
+    articleElement.append(createElement("h5", "exceptions-heading", "Exceptions"));
+    const exceptionListElement = createElement("ul", "exceptions");
+    for (const exceptionText of opinion.exceptions) {
+      exceptionListElement.append(createElement("li", "", exceptionText));
+    }
+    articleElement.append(exceptionListElement);
+  }
+
+  if (opinion.sources && opinion.sources.length > 0) {
+    articleElement.append(createElement("h5", "sources-heading", "Sources"));
+    const sourceListElement = createElement("ul", "sources");
+    for (const source of opinion.sources) {
+      const sourceLink = createElement("a", "", source.title);
+      sourceLink.href = source.url;
+      const sourceItem = createElement("li");
+      sourceItem.append(sourceLink);
+      sourceListElement.append(sourceItem);
+    }
+    articleElement.append(sourceListElement);
+  }
 
   const detailsElement = createElement("details", "replies");
   detailsElement.append(createElement("summary"), createElement("ul", "reply-list"), buildReplyFormElement(opinion.id));
